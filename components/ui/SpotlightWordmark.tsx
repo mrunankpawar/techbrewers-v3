@@ -97,7 +97,7 @@ export function SpotlightWordmark({
           <filter id={rimId} x="-2%" y="-10%" width="104%" height="120%" colorInterpolationFilters="sRGB">
             <feMorphology in="SourceAlpha" operator="dilate" radius="1.25" result="grown" />
             <feComposite in="grown" in2="SourceAlpha" operator="out" result="edge" />
-            <feFlood floodColor="#FFF4E6" floodOpacity="0.9" />
+            <feFlood floodColor="#F6B44B" floodOpacity="1" />
             <feComposite in2="edge" operator="in" />
           </filter>
         </defs>
