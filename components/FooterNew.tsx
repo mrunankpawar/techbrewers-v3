@@ -1,12 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { SOCIAL, DISCORD_URL } from '@/lib/constants';
 import { ArrowButton } from './ui/ArrowButton';
+import { SpotlightWordmark } from './ui/SpotlightWordmark';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -42,9 +43,10 @@ const columns = [
 
 const FooterNew = () => {
   const currentYear = new Date().getFullYear();
+  const footerRef = useRef<HTMLElement>(null);
 
   return (
-    <footer className="relative overflow-hidden bg-ember-night text-paper">
+    <footer ref={footerRef} className="relative overflow-hidden bg-ember-night text-paper">
       {/* Closing CTA */}
       <div className="relative border-b border-paper/10">
         <div
@@ -120,12 +122,11 @@ const FooterNew = () => {
 
       {/* Giant wordmark */}
       <div className="relative mx-auto max-w-7xl px-6">
-        <div
-          aria-hidden
-          className="select-none text-center text-[15.5vw] font-semibold leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgba(245,240,230,0.14)] xl:text-[12.5rem]"
-        >
-          TechThrusters
-        </div>
+        <SpotlightWordmark
+          text="TechThrusters"
+          trackRef={footerRef}
+          className="text-center text-[15.5vw] font-semibold leading-[0.8] tracking-[-0.06em] xl:text-[12.5rem]"
+        />
       </div>
 
       <div className="relative border-t border-paper/10">
