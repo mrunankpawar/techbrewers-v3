@@ -125,7 +125,7 @@ const FooterNew = () => {
         <SpotlightWordmark
           text="TechThrusters"
           trackRef={footerRef}
-          className="text-center text-[15.5vw] font-semibold leading-[0.8] tracking-[-0.06em] xl:text-[12.5rem]"
+          className="text-center text-[14.5vw] font-medium leading-[0.85] tracking-[-0.035em] xl:text-[11.75rem]"
         />
       </div>
 
