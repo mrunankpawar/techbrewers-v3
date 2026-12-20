@@ -1,36 +1,80 @@
 'use client';
 
-import React from 'react';
-import Image from 'next/image';
+import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowButton } from './ui/ArrowButton';
 import { SectionLabel } from './ui/Launch';
+import { LearnIllustration } from './illustrations/LearnIllustration';
+import { ConnectIllustration } from './illustrations/ConnectIllustration';
+import { BuildIllustration } from './illustrations/BuildIllustration';
+import type { PlayHandle } from './animations/motion';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const features = [
   {
-    image: '/images/thiings/learn.png',
+    Illustration: LearnIllustration,
+    tile: 'bg-paper',
     title: 'Learn',
     kicker: 'Workshops & webinars',
     description:
       'Hands-on sessions and resources to level up your tech skills and stay ahead of the curve.',
   },
   {
-    image: '/images/thiings/connect.png',
+    Illustration: ConnectIllustration,
+    tile: 'bg-flare',
     title: 'Connect',
     kicker: 'Mentors & peers',
     description:
       'Meet industry professionals, mentors and fellow developers in a supportive, welcoming space.',
   },
   {
-    image: '/images/thiings/build.png',
+    Illustration: BuildIllustration,
+    tile: 'bg-espresso',
     title: 'Build',
     kicker: 'Challenges & projects',
     description:
       'Take on monthly challenges, collaborate on projects and showcase your work to the community.',
   },
 ];
+
+/**
+ * One "Learn / Connect / Build" row. Hovering anywhere on the row plays its
+ * illustration once; the tile itself is a button, so a tap or Enter/Space
+ * plays it too. The text never moves.
+ */
+function FeatureRow({ feature: f, index: i }: { feature: (typeof features)[number]; index: number }) {
+  const illustration = useRef<PlayHandle>(null);
+  const play = () => illustration.current?.play();
+  const { Illustration } = f;
+
+  return (
+    <motion.div
+      className="grid grid-cols-[auto_1fr] items-start gap-6 py-8 md:gap-8 md:py-10"
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.4 }}
+      transition={{ duration: 0.5, delay: i * 0.06, ease }}
+      onPointerEnter={(e) => {
+        if (e.pointerType === 'mouse') play();
+      }}
+    >
+      <button
+        type="button"
+        onClick={play}
+        aria-label={`Play the ${f.title} illustration`}
+        className={`h-20 w-20 overflow-hidden rounded-2xl border border-ink/10 shadow-[0_1px_0_rgba(26,18,11,0.05)] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper-2 md:h-24 md:w-24 ${f.tile}`}
+      >
+        <Illustration ref={illustration} className="h-full w-full" />
+      </button>
+      <div>
+        <h3 className="display text-3xl md:text-4xl">{f.title}</h3>
+        <p className="eyebrow mt-3 text-ink/50">{f.kicker}</p>
+        <p className="mt-2 max-w-md leading-relaxed text-ink-soft">{f.description}</p>
+      </div>
+    </motion.div>
+  );
+}
 
 const CommunityInfo = () => {
   return (
@@ -63,23 +107,7 @@ const CommunityInfo = () => {
 
         <div className="divide-y divide-ink/10 border-y border-ink/10">
           {features.map((f, i) => (
-            <motion.div
-              key={f.title}
-              className="group grid grid-cols-[auto_1fr] items-start gap-6 py-8 md:gap-8 md:py-10"
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.5, delay: i * 0.06, ease }}
-            >
-              <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-ink/10 bg-paper shadow-[0_1px_0_rgba(26,18,11,0.05)] transition-transform duration-300 group-hover:-rotate-3 group-hover:scale-105 md:h-24 md:w-24">
-                <Image src={f.image} alt="" width={72} height={72} className="h-14 w-14 object-contain md:h-16 md:w-16" />
-              </div>
-              <div>
-                <h3 className="display text-3xl md:text-4xl">{f.title}</h3>
-                <p className="eyebrow mt-3 text-ink/50">{f.kicker}</p>
-                <p className="mt-2 max-w-md leading-relaxed text-ink-soft">{f.description}</p>
-              </div>
-            </motion.div>
+            <FeatureRow key={f.title} feature={f} index={i} />
           ))}
         </div>
       </div>
