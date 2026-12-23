@@ -1,36 +1,30 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowButton } from './ui/ArrowButton';
 import { SectionLabel } from './ui/Launch';
-import { LearnIllustration } from './illustrations/LearnIllustration';
-import { ConnectIllustration } from './illustrations/ConnectIllustration';
-import { BuildIllustration } from './illustrations/BuildIllustration';
-import type { PlayHandle } from './animations/motion';
+import { BuildTrinket, ConnectTrinket, LearnTrinket } from './trinkets/WhyTrinkets';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const features = [
   {
-    Illustration: LearnIllustration,
-    tile: 'bg-paper',
+    Illustration: LearnTrinket,
     title: 'Learn',
     kicker: 'Workshops & webinars',
     description:
       'Hands-on sessions and resources to level up your tech skills and stay ahead of the curve.',
   },
   {
-    Illustration: ConnectIllustration,
-    tile: 'bg-flare',
+    Illustration: ConnectTrinket,
     title: 'Connect',
     kicker: 'Mentors & peers',
     description:
       'Meet industry professionals, mentors and fellow developers in a supportive, welcoming space.',
   },
   {
-    Illustration: BuildIllustration,
-    tile: 'bg-espresso',
+    Illustration: BuildTrinket,
     title: 'Build',
     kicker: 'Challenges & projects',
     description:
@@ -38,15 +32,29 @@ const features = [
   },
 ];
 
+/** How long a tapped illustration keeps playing before it resets */
+const TAP_MS = 1500;
+
 /**
- * One "Learn / Connect / Build" row. Hovering anywhere on the row plays its
- * illustration once; the tile itself is a button, so a tap or Enter/Space
- * plays it too. The text never moves.
+ * One "Learn / Connect / Build" row. Its illustration plays once while the
+ * cursor is anywhere on the row and resets when it leaves, so coming back
+ * replays it. The tile is a button: a tap or Enter/Space replays it, and
+ * keyboard focus plays it too. The text never moves.
  */
 function FeatureRow({ feature: f, index: i }: { feature: (typeof features)[number]; index: number }) {
-  const illustration = useRef<PlayHandle>(null);
-  const play = () => illustration.current?.play();
+  const [active, setActive] = useState(false);
+  const timer = useRef<number>();
   const { Illustration } = f;
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  /** Restart from rest, then let it run for one play */
+  const replay = () => {
+    window.clearTimeout(timer.current);
+    setActive(false);
+    requestAnimationFrame(() => setActive(true));
+    timer.current = window.setTimeout(() => setActive(false), TAP_MS);
+  };
 
   return (
     <motion.div
@@ -56,16 +64,25 @@ function FeatureRow({ feature: f, index: i }: { feature: (typeof features)[numbe
       viewport={{ once: true, amount: 0.4 }}
       transition={{ duration: 0.5, delay: i * 0.06, ease }}
       onPointerEnter={(e) => {
-        if (e.pointerType === 'mouse') play();
+        if (e.pointerType !== 'mouse') return;
+        window.clearTimeout(timer.current);
+        setActive(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'mouse') setActive(false);
       }}
     >
       <button
         type="button"
-        onClick={play}
+        onClick={replay}
+        onFocus={(e) => {
+          if (e.currentTarget.matches(':focus-visible')) setActive(true);
+        }}
+        onBlur={() => setActive(false)}
         aria-label={`Play the ${f.title} illustration`}
-        className={`h-20 w-20 overflow-hidden rounded-2xl border border-ink/10 shadow-[0_1px_0_rgba(26,18,11,0.05)] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper-2 md:h-24 md:w-24 ${f.tile}`}
+        className="h-20 w-20 overflow-hidden rounded-2xl border border-ink/10 bg-paper p-1.5 shadow-[0_1px_0_rgba(26,18,11,0.05)] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ember focus-visible:ring-offset-2 focus-visible:ring-offset-paper-2 md:h-24 md:w-24"
       >
-        <Illustration ref={illustration} className="h-full w-full" />
+        <Illustration active={active} />
       </button>
       <div>
         <h3 className="display text-3xl md:text-4xl">{f.title}</h3>

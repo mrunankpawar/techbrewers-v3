@@ -4,8 +4,8 @@ import { motion, type AnimationControls } from 'framer-motion';
 
 /**
  * The TechThrusters rocket, drawn around its own centre with the nose at
- * y = -100 and the flame hanging below y = 53. Shared by the hero
- * "And growing" card and the "Build" illustration.
+ * y = -100 and the flame hanging below y = 53. Used by the hero
+ * "And growing" card.
  *
  * Pass `flame` controls to make the exhaust flicker; it scales from the
  * nozzle (its top edge).
@@ -27,9 +27,4 @@ export function RocketIllustration({ strokeWidth = 3.5, flame }: { strokeWidth?:
       <path d="M-28 31h56" />
     </g>
   );
-}
-
-/** Four-point hand-drawn sparkle centred on (0, 0), about 34 units across */
-export function Sparkle({ fill = '#ffb534', stroke, strokeWidth }: { fill?: string; stroke?: string; strokeWidth?: number }) {
-  return <path d="M0-17q2 16 14 17-12 1-14 17-2-16-14-17 12-1 14-17Z" fill={fill} stroke={stroke} strokeWidth={strokeWidth} />;
 }

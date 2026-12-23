@@ -1,5 +1,3 @@
-import type { Easing } from 'framer-motion';
-
 /**
  * Shared motion tokens for the hand-drawn micro-interactions.
  *
@@ -23,19 +21,6 @@ export const easeIn: Bezier = [0.55, 0, 0.75, 0.2];
 /** Symmetric curve for on-screen movement between two resting points */
 export const easeInOut: Bezier = [0.65, 0, 0.35, 1];
 
-/** Overshoot curve for things that "pop" within a keyframe sequence */
-export const popOut: Bezier = [0.34, 1.4, 0.64, 1];
-
-/**
- * The sparkle twinkle all three "Why TechThrusters" illustrations share:
- * draws in small, flares a quarter-turn, settles. A 4-point star looks the
- * same after 90°, so it never has to spin back.
- */
-export const twinkle = {
-  keyframes: { scale: [1, 0.3, 1.38, 1], rotate: [0, 0, 90, 90] },
-  timing: { duration: 1.6, times: [0, 0.23, 0.56, 1], ease: ['easeIn', popOut, 'easeOut'] as Easing[] },
-};
-
 /**
  * Hero card illustrations are drawn in a 270×216 frame: the size of a desktop
  * card, in px. The frame is pinned to the card's top-left at that size (and
@@ -52,6 +37,3 @@ export type StatAnimationHandle = {
   /** Cursor left or focus moved on: return to rest */
   leave: () => void;
 };
-
-/** Imperative controls for one-shot illustrations. */
-export type PlayHandle = { play: () => void };
