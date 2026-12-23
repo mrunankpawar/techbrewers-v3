@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -9,16 +9,20 @@ import Navbar from './Navbar';
 import { ArrowButton } from './ui/ArrowButton';
 import { DISCORD_URL } from '@/lib/constants';
 import { COMMUNITY_STATS } from '@/data/site';
-import { CountriesTrinket, EventsTrinket, GrowthTrinket, MembersTrinket } from './trinkets/HeroTrinkets';
-import { useTrinketTrigger } from './trinkets/useTrinketTrigger';
+import { MembersAnimation } from './animations/MembersAnimation';
+import { EventsAnimation } from './animations/EventsAnimation';
+import { CountriesAnimation } from './animations/CountriesAnimation';
+import { GrowthAnimation } from './animations/GrowthAnimation';
+import { useStatInteraction } from './animations/useStatInteraction';
+import type { StatAnimationHandle } from './animations/motion';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const TILE_STYLE = [
-  { tile: 'bg-flare text-ink', avatar: '/images/header/1.png', Trinket: MembersTrinket },
-  { tile: 'bg-paper text-ink ring-1 ring-inset ring-ink/10', avatar: '/images/header/2.png', Trinket: EventsTrinket },
-  { tile: 'bg-espresso text-paper', avatar: '/images/header/3.png', Trinket: CountriesTrinket },
-  { tile: 'bg-ember text-paper', avatar: '/images/header/5.png', Trinket: GrowthTrinket },
+  { tile: 'bg-flare text-ink', avatar: '/images/header/1.png', Illustration: MembersAnimation },
+  { tile: 'bg-paper text-ink ring-1 ring-inset ring-ink/10', avatar: '/images/header/2.png', Illustration: EventsAnimation },
+  { tile: 'bg-espresso text-paper', avatar: '/images/header/3.png', Illustration: CountriesAnimation },
+  { tile: 'bg-ember text-paper', avatar: '/images/header/5.png', Illustration: GrowthAnimation },
 ];
 const stats = COMMUNITY_STATS.map((s, i) => ({ ...s, ...TILE_STYLE[i] }));
 
@@ -26,14 +30,14 @@ const stats = COMMUNITY_STATS.map((s, i) => ({ ...s, ...TILE_STYLE[i] }));
 type Stat = (typeof stats)[number];
 
 /**
- * A stat card with a small Trinket object in its top-right corner that
- * performs its action on hover, tap or keyboard focus. The object is always
- * there at rest, so the card reads the same on touch screens and with reduced
- * motion; nothing else in the card moves.
+ * A stat card that plays its illustration on hover, tap or keyboard focus.
+ * The illustration sits on its own layer behind the Memoji and the numbers,
+ * so nothing in the card moves or reflows while it plays.
  */
 function StatTile({ stat, index, reduce }: { stat: Stat; index: number; reduce: boolean }) {
-  const { active, handlers } = useTrinketTrigger();
-  const { Trinket } = stat;
+  const illustration = useRef<StatAnimationHandle>(null);
+  const handlers = useStatInteraction(illustration);
+  const { Illustration } = stat;
 
   return (
     <motion.div
@@ -46,9 +50,11 @@ function StatTile({ stat, index, reduce }: { stat: Stat; index: number; reduce: 
         index % 2 ? 'sm:translate-y-6' : ''
       }`}
     >
-      {/* Sized per breakpoint so it always clears the number below it */}
-      <div className="pointer-events-none absolute right-2.5 top-2.5 aspect-square w-14 max-[379px]:right-2 max-[379px]:top-2 max-[379px]:w-9 sm:right-4 sm:top-4 sm:w-24 lg:w-16 xl:w-24">
-        <Trinket active={active} />
+      {/* A fixed-size frame pinned to the top-left, so the illustration lines up
+          with the Memoji (which doesn't scale with the card) at every width,
+          and stays clear of the numbers on phones. */}
+      <div className="pointer-events-none absolute left-0 top-0 aspect-[5/4] w-[168px] sm:w-[min(270px,100%)]">
+        <Illustration ref={illustration} />
       </div>
       <div className="relative z-10 h-10 w-10 overflow-hidden rounded-full ring-2 ring-white/70 sm:h-14 sm:w-14">
         <Image src={stat.avatar} alt="" fill sizes="56px" className="scale-110 object-cover" />
