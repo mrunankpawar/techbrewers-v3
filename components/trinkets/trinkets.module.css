@@ -246,3 +246,220 @@
     transform: scale(1.15);
   }
 }
+
+/* ───────────── Hero stat cards ───────────── */
+
+.plunger,
+.counterBody,
+.roll,
+.globe,
+.plant,
+.newLeaf,
+.tail {
+  transform-box: fill-box;
+}
+.roll {
+  transform-origin: center;
+}
+/* The globe sways on the top of its stand */
+.globe {
+  transform-origin: 74% 100%;
+}
+/* The plant sways from where the stem meets the soil */
+.plant {
+  transform-origin: 50% 100%;
+}
+/* The new leaf unfurls from its base, at the stem tip */
+.newLeaf {
+  transform-origin: 0% 100%;
+  transform: scale(0.34) rotate(-24deg);
+}
+.tail {
+  transform-origin: 0% 0%;
+}
+.ripple {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* At rest the pin hovers just above the globe; on play it lands */
+.pin {
+  transform: translateY(-8px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pin {
+    transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  .newLeaf {
+    transition: transform 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .playing {
+    /* Members: press the plunger, the last wheel rolls 1900 → 1901 and stays */
+    & .plunger {
+      animation: plunge 0.62s;
+    }
+    & .counterBody {
+      animation: nudge 0.62s;
+    }
+    & .wheel {
+      animation: roll 0.46s 0.12s cubic-bezier(0.3, 0, 0.2, 1.25) forwards;
+    }
+
+    /* Events: the roll turns and feeds one ticket out; the end one tears off */
+    & .roll {
+      animation: unwind 0.6s cubic-bezier(0.45, 0, 0.3, 1);
+    }
+    & .strip {
+      animation: feed 0.6s cubic-bezier(0.45, 0, 0.3, 1);
+    }
+    & .tail {
+      animation: tear 1.05s;
+    }
+
+    /* Countries: the pin lands, the ripple spreads, the globe sways on its stand */
+    & .pin {
+      transform: translateY(0);
+      transition: transform 0.32s cubic-bezier(0.48, 0, 0.32, 1.32);
+    }
+    & .ripple {
+      animation: locate 0.5s 0.22s ease-out;
+    }
+    & .globe {
+      animation: sway 0.9s 0.24s ease-out;
+    }
+
+    /* And growing: the plant sways and the bud opens into a new leaf, which stays */
+    & .plant {
+      animation: grow 1s ease-out;
+    }
+    & .newLeaf {
+      transform: scale(1) rotate(0deg);
+      transition: transform 0.62s 0.18s cubic-bezier(0.34, 1.36, 0.64, 1);
+    }
+  }
+}
+
+@keyframes plunge {
+  0% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4);
+  }
+  18% {
+    transform: translateY(3.4px);
+  }
+  34% {
+    transform: translateY(3.4px);
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  62% {
+    transform: translateY(-0.7px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  20% {
+    transform: translateY(0.7px);
+  }
+  42% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes roll {
+  to {
+    transform: translateY(-10.8px);
+  }
+}
+
+@keyframes unwind {
+  to {
+    transform: rotate(-42deg);
+  }
+}
+
+@keyframes feed {
+  to {
+    transform: translateX(12px);
+  }
+}
+
+@keyframes tear {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  57% {
+    transform: translate(12px, 0) rotate(0);
+    animation-timing-function: ease-out;
+  }
+  64% {
+    transform: translate(12.6px, 0.8px) rotate(7deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.4);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(15px, 19px) rotate(34deg);
+    opacity: 0;
+  }
+}
+
+@keyframes locate {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  14% {
+    transform: rotate(4deg);
+  }
+  36% {
+    transform: rotate(-2.6deg);
+  }
+  58% {
+    transform: rotate(1.4deg);
+  }
+  78% {
+    transform: rotate(-0.6deg);
+  }
+}
+
+@keyframes grow {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  22% {
+    transform: rotate(-3.5deg);
+  }
+  46% {
+    transform: rotate(2.2deg);
+  }
+  68% {
+    transform: rotate(-1deg);
+  }
+  86% {
+    transform: rotate(0.4deg);
+  }
+}

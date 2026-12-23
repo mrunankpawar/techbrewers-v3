@@ -12,7 +12,8 @@ import styles from './trinkets.module.css';
 
 type Props = { active?: boolean };
 
-function Frame({ active, children }: Props & { children: React.ReactNode }) {
+/** Sized SVG wrapper; `.playing` on its span starts the drawing's action */
+export function TrinketFrame({ active, children }: Props & { children: React.ReactNode }) {
   return (
     <span className={active ? styles.playing : styles.idle} aria-hidden="true">
       <svg viewBox="0 0 80 80" className={styles.icon} strokeLinecap="round" strokeLinejoin="round">
@@ -62,7 +63,7 @@ function Pencil({ id }: { id: string }) {
 export function LearnTrinket({ active }: Props) {
   const id = useId().replace(/:/g, '');
   return (
-    <Frame active={active}>
+    <TrinketFrame active={active}>
       <defs>
         <linearGradient id={`${id}-paper`} x2=".5" y2="1">
           <stop stopColor="#fff" />
@@ -87,7 +88,7 @@ export function LearnTrinket({ active }: Props) {
           </g>
         </g>
       </g>
-    </Frame>
+    </TrinketFrame>
   );
 }
 
@@ -115,7 +116,7 @@ const STRING = 'M24.4 41.5Q40 52 55.6 41.5';
 export function ConnectTrinket({ active }: Props) {
   const id = useId().replace(/:/g, '');
   return (
-    <Frame active={active}>
+    <TrinketFrame active={active}>
       <defs>
         <linearGradient id={`${id}-tin`} x1="0" y1="0" x2="0" y2="1">
           <stop stopColor="#f8fafc" />
@@ -150,7 +151,7 @@ export function ConnectTrinket({ active }: Props) {
       <g className={styles.sound} fill="none" stroke="#e2621b" strokeWidth="1.8">
         <path d="M75 62l3.4 2.6M71.2 66.2l1.7 4M77.4 57l4 .9" />
       </g>
-    </Frame>
+    </TrinketFrame>
   );
 }
 
@@ -219,7 +220,7 @@ const PLASTIC = {
 export function BuildTrinket({ active }: Props) {
   const id = useId().replace(/:/g, '');
   return (
-    <Frame active={active}>
+    <TrinketFrame active={active}>
       <defs>
         {(['flare', 'ember'] as const).flatMap((tone) =>
           (['top', 'left', 'right'] as const).map((face) => (
@@ -242,6 +243,6 @@ export function BuildTrinket({ active }: Props) {
           <path d="M17.6 44.2l-4.2-2.2M17.2 49.2l-4.6.4M62.4 44.2l4.2-2.2M62.8 49.2l4.6.4" />
         </g>
       </g>
-    </Frame>
+    </TrinketFrame>
   );
 }
