@@ -1,0 +1,248 @@
+/*
+ * Trinkets for "Why TechThrusters". Each drawing plays once while its
+ * wrapper has `.playing`; removing the class resets it, so a quick return
+ * replays cleanly. All motion is opt-in via prefers-reduced-motion.
+ */
+
+.idle,
+.playing {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.icon {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0.12rem 0.14rem rgb(40 26 14 / 16%));
+}
+
+/* Learn: the pencil rides the same path as the ink it lays down */
+.pen {
+  offset-anchor: 0 0;
+  offset-rotate: 0deg;
+  offset-distance: 100%;
+}
+
+/* Connect */
+.pulse,
+.sound {
+  opacity: 0;
+}
+.pulse {
+  offset-rotate: 0deg;
+  offset-distance: 0%;
+}
+.leftCan,
+.rightCan {
+  transform-box: fill-box;
+}
+.leftCan {
+  transform-origin: 85% 30%;
+}
+.rightCan {
+  transform-origin: 15% 30%;
+}
+
+/* Build */
+.upper {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.impact {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .playing {
+    & .ink {
+      stroke-dasharray: 1;
+    }
+    & .ink {
+      animation: rewrite 1.3s linear;
+    }
+    & .pen {
+      animation: glide 1.3s linear;
+    }
+
+    & .leftCan {
+      animation: tug 0.42s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    & .pulse {
+      animation: travel 0.55s 0.16s cubic-bezier(0.45, 0, 0.4, 1) both;
+    }
+    & .rightCan {
+      animation: answer 0.7s 0.66s ease-out;
+    }
+    & .sound {
+      animation: ring 0.62s 0.7s ease-out;
+    }
+
+    & .upper {
+      animation: snap 0.95s;
+    }
+    & .impact {
+      animation: clack 0.42s 0.49s ease-out;
+    }
+  }
+}
+
+/*
+ * Learn: the pencil lifts and glides back to the start of the line while the
+ * old line fades (0–24%), then pencil tip and ink share one path, one
+ * duration and one easing as it writes the line again (24–100%).
+ */
+@keyframes glide {
+  0% {
+    offset-distance: 100%;
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1);
+  }
+  10% {
+    translate: 0 -2.5px;
+  }
+  24% {
+    offset-distance: 0%;
+    translate: 0 0;
+    animation-timing-function: cubic-bezier(0.35, 0.1, 0.5, 1);
+  }
+  100% {
+    offset-distance: 100%;
+    translate: 0 0;
+  }
+}
+
+@keyframes rewrite {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  16% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  23.9% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  24% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.35, 0.1, 0.5, 1);
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+/* The near can gives the string a small pull before the pulse leaves it */
+@keyframes tug {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  40% {
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes travel {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+/* The far can shivers in smaller and smaller arcs around where the string holds it */
+@keyframes answer {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  14% {
+    transform: rotate(7deg);
+  }
+  34% {
+    transform: rotate(-4.5deg);
+  }
+  54% {
+    transform: rotate(2.5deg);
+  }
+  74% {
+    transform: rotate(-1deg);
+  }
+}
+
+@keyframes ring {
+  0% {
+    opacity: 0;
+    transform: translate(-1px, -1px);
+  }
+  22%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(1.5px, 1.5px);
+  }
+}
+
+/* Lift with a slight tilt, drop onto the studs, squash on contact, settle */
+@keyframes snap {
+  0% {
+    transform: translateY(0) rotate(0);
+    animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+  30% {
+    transform: translateY(-11px) rotate(-3deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+  }
+  52% {
+    transform: translateY(0) rotate(0) scale(1);
+    animation-timing-function: ease-out;
+  }
+  60% {
+    transform: translateY(0.4px) scale(1.025, 0.95);
+    animation-timing-function: ease-in-out;
+  }
+  74% {
+    transform: translateY(-1.4px) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+  86% {
+    transform: translateY(0.2px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes clack {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  25%,
+  55% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}

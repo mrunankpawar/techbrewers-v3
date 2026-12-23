@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -9,28 +9,74 @@ import Navbar from './Navbar';
 import { ArrowButton } from './ui/ArrowButton';
 import { DISCORD_URL } from '@/lib/constants';
 import { COMMUNITY_STATS } from '@/data/site';
+import { MembersAnimation } from './animations/MembersAnimation';
+import { EventsAnimation } from './animations/EventsAnimation';
+import { CountriesAnimation } from './animations/CountriesAnimation';
+import { GrowthAnimation } from './animations/GrowthAnimation';
+import { useStatInteraction } from './animations/useStatInteraction';
+import type { StatAnimationHandle } from './animations/motion';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const TILE_STYLE = [
-  { tile: 'bg-flare text-ink', avatar: '/images/header/1.png' },
-  { tile: 'bg-paper text-ink ring-1 ring-inset ring-ink/10', avatar: '/images/header/2.png' },
-  { tile: 'bg-espresso text-paper', avatar: '/images/header/3.png' },
-  { tile: 'bg-ember text-paper', avatar: '/images/header/5.png' },
+  { tile: 'bg-flare text-ink', avatar: '/images/header/1.png', Illustration: MembersAnimation },
+  { tile: 'bg-paper text-ink ring-1 ring-inset ring-ink/10', avatar: '/images/header/2.png', Illustration: EventsAnimation },
+  { tile: 'bg-espresso text-paper', avatar: '/images/header/3.png', Illustration: CountriesAnimation },
+  { tile: 'bg-ember text-paper', avatar: '/images/header/5.png', Illustration: GrowthAnimation },
 ];
 const stats = COMMUNITY_STATS.map((s, i) => ({ ...s, ...TILE_STYLE[i] }));
 
 
+type Stat = (typeof stats)[number];
+
+/**
+ * A stat card that plays its illustration on hover, tap or keyboard focus.
+ * The illustration sits on its own layer behind the Memoji and the numbers,
+ * so nothing in the card moves or reflows while it plays.
+ */
+function StatTile({ stat, index, reduce }: { stat: Stat; index: number; reduce: boolean }) {
+  const illustration = useRef<StatAnimationHandle>(null);
+  const handlers = useStatInteraction(illustration);
+  const { Illustration } = stat;
+
+  return (
+    <motion.div
+      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 24, rotate: index % 2 ? 1.5 : -1.5 }}
+      animate={{ opacity: 1, y: 0, rotate: 0 }}
+      transition={reduce ? { duration: 0 } : { duration: 0.7, delay: 0.2 + index * 0.08, ease }}
+      tabIndex={0}
+      {...handlers}
+      className={`relative flex aspect-[5/4] select-none flex-col justify-between overflow-hidden rounded-[1.75rem] p-4 shadow-[0_18px_40px_-24px_rgba(26,18,11,0.5)] outline-none [-webkit-tap-highlight-color:transparent] focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper sm:p-6 ${stat.tile} ${
+        index % 2 ? 'sm:translate-y-6' : ''
+      }`}
+    >
+      {/* A fixed-size frame pinned to the top-left, so the illustration lines up
+          with the Memoji (which doesn't scale with the card) at every width,
+          and stays clear of the numbers on phones. */}
+      <div className="pointer-events-none absolute left-0 top-0 aspect-[5/4] w-[168px] sm:w-[min(270px,100%)]">
+        <Illustration ref={illustration} />
+      </div>
+      <div className="relative z-10 h-10 w-10 overflow-hidden rounded-full ring-2 ring-white/70 sm:h-14 sm:w-14">
+        <Image src={stat.avatar} alt="" fill sizes="56px" className="scale-110 object-cover" />
+      </div>
+      <div className="relative z-10">
+        <div className="display text-3xl sm:text-5xl">{stat.value}</div>
+        <div className="mt-1 text-xs font-medium opacity-80 sm:text-sm">{stat.label}</div>
+      </div>
+    </motion.div>
+  );
+}
+
 const HeroNew = () => {
   const reduce = useReducedMotion();
-  const fadeUp = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 20 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.7, delay, ease },
-        };
+  // Under reduced motion the entrance still runs, just instantly. (Dropping
+  // the animation entirely would leave the server-rendered `opacity: 0`
+  // starting state in place and the hero would never appear.)
+  const fadeUp = (delay: number) => ({
+    initial: { opacity: 0, y: reduce ? 0 : 20 },
+    animate: { opacity: 1, y: 0 },
+    transition: reduce ? { duration: 0 } : { duration: 0.7, delay, ease },
+  });
 
   return (
     <section className="relative overflow-hidden bg-paper text-ink">
@@ -92,27 +138,7 @@ const HeroNew = () => {
         <div className="relative">
         <div className="relative grid grid-cols-2 gap-3 sm:gap-4">
           {stats.map((s, i) => (
-            <motion.div
-              key={s.label}
-              {...(reduce
-                ? {}
-                : {
-                    initial: { opacity: 0, y: 24, rotate: i % 2 ? 1.5 : -1.5 },
-                    animate: { opacity: 1, y: 0, rotate: 0 },
-                    transition: { duration: 0.7, delay: 0.2 + i * 0.08, ease },
-                  })}
-              className={`relative flex aspect-[5/4] flex-col justify-between overflow-hidden rounded-[1.75rem] p-4 shadow-[0_18px_40px_-24px_rgba(26,18,11,0.5)] sm:p-6 ${s.tile} ${
-                i % 2 ? 'sm:translate-y-6' : ''
-              }`}
-            >
-              <div className="relative h-10 w-10 overflow-hidden rounded-full ring-2 ring-white/70 sm:h-14 sm:w-14">
-                <Image src={s.avatar} alt="" fill sizes="56px" className="scale-110 object-cover" />
-              </div>
-              <div>
-                <div className="display text-3xl sm:text-5xl">{s.value}</div>
-                <div className="mt-1 text-xs font-medium opacity-80 sm:text-sm">{s.label}</div>
-              </div>
-            </motion.div>
+            <StatTile key={s.label} stat={s} index={i} reduce={!!reduce} />
           ))}
         </div>
         </div>
